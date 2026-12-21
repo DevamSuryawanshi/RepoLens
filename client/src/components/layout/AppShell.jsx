@@ -2,12 +2,10 @@ import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   FolderGit2,
-  GitBranch,
   LayoutDashboard,
   LogOut,
   Menu,
   NotebookPen,
-  SearchCode,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -18,8 +16,6 @@ const activeNavItems = [
 ];
 
 const upcomingNavItems = [
-  { label: 'File Explorer', icon: SearchCode },
-  { label: 'Dependency Graph', icon: GitBranch },
   { label: 'Technical Notes', icon: NotebookPen },
 ];
 

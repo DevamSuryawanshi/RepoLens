@@ -12,6 +12,8 @@ env.jwtSecret = 'step-3b-test-only-jwt-secret-key-1234567890';
 const app = require('../src/app');
 const User = require('../src/models/User');
 const Repository = require('../src/models/Repository');
+const RepositoryFile = require('../src/models/RepositoryFile');
+const Dependency = require('../src/models/Dependency');
 const ApiError = require('../src/utils/ApiError');
 const { errorHandler } = require('../src/middleware/errorMiddleware');
 const { TEMP_UPLOAD_DIR } = require('../src/middleware/uploadMiddleware');
@@ -171,6 +173,21 @@ describe('repositoryService unit tests (mocked DB boundaries)', () => {
         createdDoc = { _id: new mongoose.Types.ObjectId(), ...doc };
         return createdDoc;
       },
+      findByIdAndUpdate: async (_id, update) => {
+        createdDoc = { ...createdDoc, ...update };
+        return createdDoc;
+      },
+      deleteOne: async () => ({ deletedCount: 1 }),
+    };
+
+    const fakeFileModel = {
+      insertMany: async (docs) => docs.map((d) => ({ _id: new mongoose.Types.ObjectId(), ...d })),
+      deleteMany: async () => ({ deletedCount: 0 }),
+    };
+
+    const fakeDepModel = {
+      insertMany: async (docs) => docs.map((d) => ({ _id: new mongoose.Types.ObjectId(), ...d })),
+      deleteMany: async () => ({ deletedCount: 0 }),
     };
 
     const result = await uploadAndAnalyzeRepository(
@@ -182,12 +199,17 @@ describe('repositoryService unit tests (mocked DB boundaries)', () => {
       },
       {
         Repository: fakeRepo,
+        RepositoryFile: fakeFileModel,
+        Dependency: fakeDepModel,
         extractZipSafely: async () => ({
           extractedFiles: 3,
           ignoredEntries: 2,
           excludedSensitiveFiles: 1,
         }),
-        scanDirectory: async () => ({
+        analyzeRepositoryDirectory: async () => ({
+          files: [],
+          dependencies: [],
+          parseErrors: [],
           stats: {
             totalFiles: 3,
             totalFolders: 1,
@@ -196,6 +218,12 @@ describe('repositoryService unit tests (mocked DB boundaries)', () => {
             ignoredEntries: 0,
             excludedSensitiveFiles: 0,
             totalSizeBytes: 512,
+            totalDependencies: 0,
+            internalDependencies: 0,
+            externalDependencies: 0,
+            unresolvedDependencies: 0,
+            parseErrors: 0,
+            isolatedFiles: 0,
           },
         }),
         cleanupTempPath: async (p) => cleanedPaths.push(p),
@@ -284,11 +312,11 @@ describe('repositoryService unit tests (mocked DB boundaries)', () => {
     );
 
     await assert.rejects(
-      () => deleteRepositoryByOwner(ownerB, repoAId, { Repository: fakeModel }),
+      () => deleteRepositoryByOwner(ownerB, repoAId, { Repository: fakeModel, RepositoryFile: { deleteMany: async () => ({}) }, Dependency: { deleteMany: async () => ({}) } }),
       (err) => err.statusCode === 404
     );
 
-    const deleted = await deleteRepositoryByOwner(ownerA, repoAId, { Repository: fakeModel });
+    const deleted = await deleteRepositoryByOwner(ownerA, repoAId, { Repository: fakeModel, RepositoryFile: { deleteMany: async () => ({}) }, Dependency: { deleteMany: async () => ({}) } });
     assert.equal(String(deleted._id), String(repoAId));
   });
 });
@@ -309,7 +337,13 @@ describe('Repository REST API routes (mocked Mongoose models)', () => {
     originals.repoCreate = Repository.create;
     originals.repoFind = Repository.find;
     originals.repoFindOne = Repository.findOne;
+    originals.repoFindByIdAndUpdate = Repository.findByIdAndUpdate;
     originals.repoFindOneAndDelete = Repository.findOneAndDelete;
+    originals.repoDeleteOne = Repository.deleteOne;
+    originals.fileInsertMany = RepositoryFile.insertMany;
+    originals.fileDeleteMany = RepositoryFile.deleteMany;
+    originals.depInsertMany = Dependency.insertMany;
+    originals.depDeleteMany = Dependency.deleteMany;
 
     User.findById = async (id) => {
       if (String(id) === String(userAId)) {
@@ -346,6 +380,25 @@ describe('Repository REST API routes (mocked Mongoose models)', () => {
         (r) => String(r._id) === String(query._id) && String(r.owner) === String(query.owner)
       ) || null;
 
+    Repository.findByIdAndUpdate = async (id, update) => {
+      const idx = repoStore.findIndex((r) => String(r._id) === String(id));
+      if (idx === -1) return null;
+      repoStore[idx] = { ...repoStore[idx], ...update };
+      return repoStore[idx];
+    };
+
+    Repository.deleteOne = async (query) => {
+      repoStore = repoStore.filter((r) => String(r._id) !== String(query._id));
+      return { deletedCount: 1 };
+    };
+
+    RepositoryFile.insertMany = async (docs) =>
+      docs.map((d) => ({ _id: new mongoose.Types.ObjectId(), ...d }));
+    RepositoryFile.deleteMany = async () => ({ deletedCount: 0 });
+    Dependency.insertMany = async (docs) =>
+      docs.map((d) => ({ _id: new mongoose.Types.ObjectId(), ...d }));
+    Dependency.deleteMany = async () => ({ deletedCount: 0 });
+
     Repository.findOneAndDelete = async (query) => {
       const idx = repoStore.findIndex(
         (r) => String(r._id) === String(query._id) && String(r.owner) === String(query.owner)
@@ -374,7 +427,13 @@ describe('Repository REST API routes (mocked Mongoose models)', () => {
     Repository.create = originals.repoCreate;
     Repository.find = originals.repoFind;
     Repository.findOne = originals.repoFindOne;
+    Repository.findByIdAndUpdate = originals.repoFindByIdAndUpdate;
     Repository.findOneAndDelete = originals.repoFindOneAndDelete;
+    Repository.deleteOne = originals.repoDeleteOne;
+    RepositoryFile.insertMany = originals.fileInsertMany;
+    RepositoryFile.deleteMany = originals.fileDeleteMany;
+    Dependency.insertMany = originals.depInsertMany;
+    Dependency.deleteMany = originals.depDeleteMany;
     env.jwtSecret = originalJwtSecret;
 
     await new Promise((resolve, reject) => {

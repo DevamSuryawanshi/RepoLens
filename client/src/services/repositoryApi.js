@@ -37,6 +37,40 @@ export const deleteRepositoryById = async (repositoryId) => {
   return response.data; // { success, message, data: { id } }
 };
 
+export const fetchRepositoryFiles = async (
+  repositoryId,
+  { extension, page = 1, limit = 100, signal } = {}
+) => {
+  const params = { page, limit };
+  if (extension) {
+    params.extension = extension;
+  }
+  const response = await api.get(`/repositories/${repositoryId}/files`, { params, signal });
+  return response.data; // { success, data: { files, pagination } }
+};
+
+export const fetchRepositoryFileDetail = async (repositoryId, fileId, { signal } = {}) => {
+  const response = await api.get(`/repositories/${repositoryId}/files/${fileId}`, { signal });
+  return response.data; // { success, data: { file, outgoingDependencies, incomingDependencies, exports } }
+};
+
+export const fetchRepositoryDependencies = async (
+  repositoryId,
+  { dependencyType, page = 1, limit = 100, signal } = {}
+) => {
+  const params = { page, limit };
+  if (dependencyType) {
+    params.dependencyType = dependencyType;
+  }
+  const response = await api.get(`/repositories/${repositoryId}/dependencies`, { params, signal });
+  return response.data; // { success, data: { dependencies, pagination } }
+};
+
+export const fetchRepositoryAnalysis = async (repositoryId, { signal } = {}) => {
+  const response = await api.get(`/repositories/${repositoryId}/analysis`, { signal });
+  return response.data; // { success, data: { repositoryId, name, status, errorMessage, analyzedAt, stats } }
+};
+
 export const parseRepositoryError = (
   error,
   fallbackMessage = 'Unable to complete the repository request. Please try again.'

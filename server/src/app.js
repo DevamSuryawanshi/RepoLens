@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const env = require('./config/env');
 const authRoutes = require('./routes/authRoutes');
 const repositoryRoutes = require('./routes/repositoryRoutes');
+const repositoryAnalysisRoutes = require('./routes/repositoryAnalysisRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorMiddleware');
 
 const app = express();
@@ -39,6 +40,7 @@ app.get('/api/health', (_req, res) => {
 // Feature routes
 app.use('/api/auth', authRoutes);
 app.use('/api/repositories', repositoryRoutes);
+app.use('/api/repositories', repositoryAnalysisRoutes);
 
 // Error handling must be registered last
 app.use(notFoundHandler);

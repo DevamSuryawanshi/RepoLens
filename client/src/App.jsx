@@ -2,10 +2,12 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import PublicRoute from './components/layout/PublicRoute';
 import Dashboard from './pages/Dashboard';
+import DependencyGraph from './pages/DependencyGraph';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import RepoDetails from './pages/RepoDetails';
 import Repositories from './pages/Repositories';
+import RepositoryExplorer from './pages/RepositoryExplorer';
 
 export default function App() {
   return (
@@ -50,6 +52,22 @@ export default function App() {
         element={
           <ProtectedRoute>
             <RepoDetails />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/repositories/:id/explorer"
+        element={
+          <ProtectedRoute>
+            <RepositoryExplorer />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/repositories/:id/graph"
+        element={
+          <ProtectedRoute>
+            <DependencyGraph />
           </ProtectedRoute>
         }
       />
