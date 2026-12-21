@@ -14,6 +14,7 @@ const User = require('../src/models/User');
 const Repository = require('../src/models/Repository');
 const RepositoryFile = require('../src/models/RepositoryFile');
 const Dependency = require('../src/models/Dependency');
+const Note = require('../src/models/Note');
 const { TEMP_UPLOAD_DIR } = require('../src/middleware/uploadMiddleware');
 const { signToken } = require('../src/utils/tokenUtils');
 const {
@@ -219,6 +220,9 @@ describe('repositoryService Step 4B rollback & cascade deletion', () => {
         RepositoryFile: {
           deleteMany: async () => {},
         },
+        Note: {
+          deleteMany: async () => {},
+        },
       })
     );
     assert.equal(repoDeleted, false);
@@ -232,6 +236,9 @@ describe('repositoryService Step 4B rollback & cascade deletion', () => {
           return { _id: repoId };
         },
       },
+      Note: {
+        deleteMany: async () => order.push('notes'),
+      },
       Dependency: {
         deleteMany: async () => order.push('dependencies'),
       },
@@ -239,7 +246,7 @@ describe('repositoryService Step 4B rollback & cascade deletion', () => {
         deleteMany: async () => order.push('files'),
       },
     });
-    assert.deepEqual(order, ['dependencies', 'files', 'repo']);
+    assert.deepEqual(order, ['notes', 'dependencies', 'files', 'repo']);
   });
 });
 
@@ -324,6 +331,7 @@ describe('Repository analysis integration & REST APIs (mocked Mongoose models)',
     originals.depFind = Dependency.find;
     originals.depCountDocuments = Dependency.countDocuments;
     originals.depDeleteMany = Dependency.deleteMany;
+    originals.noteDeleteMany = Note.deleteMany;
 
     User.findById = async (id) => {
       if (String(id) === String(userAId)) return { _id: userAId, name: 'A', email: 'a@example.com' };
@@ -384,6 +392,7 @@ describe('Repository analysis integration & REST APIs (mocked Mongoose models)',
       depStore = depStore.filter((d) => !matchFilter(d, filter));
       return { deletedCount: beforeLen - depStore.length };
     };
+    Note.deleteMany = async () => ({ deletedCount: 0 });
 
     await new Promise((resolve) => {
       server = app.listen(0, '127.0.0.1', resolve);
@@ -419,6 +428,7 @@ describe('Repository analysis integration & REST APIs (mocked Mongoose models)',
     Dependency.find = originals.depFind;
     Dependency.countDocuments = originals.depCountDocuments;
     Dependency.deleteMany = originals.depDeleteMany;
+    Note.deleteMany = originals.noteDeleteMany;
     env.jwtSecret = originalJwtSecret;
 
     await new Promise((resolve, reject) => {

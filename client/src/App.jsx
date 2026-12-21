@@ -8,6 +8,7 @@ import Register from './pages/Register';
 import RepoDetails from './pages/RepoDetails';
 import Repositories from './pages/Repositories';
 import RepositoryExplorer from './pages/RepositoryExplorer';
+import RepositoryNotes from './pages/RepositoryNotes';
 
 export default function App() {
   return (
@@ -68,6 +69,14 @@ export default function App() {
         element={
           <ProtectedRoute>
             <DependencyGraph />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/repositories/:id/notes"
+        element={
+          <ProtectedRoute>
+            <RepositoryNotes />
           </ProtectedRoute>
         }
       />

@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const Repository = require('../models/Repository');
 const RepositoryFile = require('../models/RepositoryFile');
 const Dependency = require('../models/Dependency');
+const Note = require('../models/Note');
 const ApiError = require('../utils/ApiError');
 const { extractZipSafely, cleanupTempPath } = require('./zipService');
 const { analyzeRepositoryDirectory } = require('./dependencyAnalysisService');
@@ -294,6 +295,7 @@ const deleteRepositoryByOwner = async (ownerId, repositoryId, deps = {}) => {
   const RepoModel = deps.Repository || Repository;
   const FileModel = deps.RepositoryFile || RepositoryFile;
   const DepModel = deps.Dependency || Dependency;
+  const NoteModel = deps.Note || Note;
 
   if (!mongoose.isValidObjectId(repositoryId)) {
     throw new ApiError(400, 'Invalid repository ID format.');
@@ -304,6 +306,7 @@ const deleteRepositoryByOwner = async (ownerId, repositoryId, deps = {}) => {
     throw new ApiError(404, 'Repository not found.');
   }
 
+  await NoteModel.deleteMany({ repository: existing._id });
   await DepModel.deleteMany({ repository: existing._id });
   await FileModel.deleteMany({ repository: existing._id });
 
@@ -312,7 +315,6 @@ const deleteRepositoryByOwner = async (ownerId, repositoryId, deps = {}) => {
     throw new ApiError(404, 'Repository not found.');
   }
 
-  // Milestone 7 will also delete Note records here.
   return deleted;
 };
 

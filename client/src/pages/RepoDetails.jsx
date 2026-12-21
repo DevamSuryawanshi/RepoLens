@@ -15,6 +15,7 @@ import {
   Info,
   Link2,
   Loader2,
+  NotebookPen,
   Package,
   ShieldAlert,
   Trash2,
@@ -160,6 +161,13 @@ export default function RepoDetails() {
                     >
                       <FolderTree className="h-3.5 w-3.5" />
                       Repository Explorer
+                    </Link>
+                    <Link
+                      to={`/repositories/${repository._id}/notes`}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+                    >
+                      <NotebookPen className="h-3.5 w-3.5" />
+                      Technical Notes
                     </Link>
                     <Link
                       to={`/repositories/${repository._id}/graph`}

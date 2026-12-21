@@ -71,6 +71,31 @@ export const fetchRepositoryAnalysis = async (repositoryId, { signal } = {}) => 
   return response.data; // { success, data: { repositoryId, name, status, errorMessage, analyzedAt, stats } }
 };
 
+export const fetchRepositoryNotes = async (repositoryId, { signal } = {}) => {
+  const response = await api.get(`/repositories/${repositoryId}/notes`, { signal });
+  return response.data; // { success, data: { notes } }
+};
+
+export const createRepositoryNote = async (repositoryId, { title, content }) => {
+  const response = await api.post(`/repositories/${repositoryId}/notes`, { title, content });
+  return response.data; // { success, message, data: { note } }
+};
+
+export const updateRepositoryNote = async (repositoryId, noteId, payload) => {
+  const response = await api.patch(`/repositories/${repositoryId}/notes/${noteId}`, payload);
+  return response.data; // { success, message, data: { note } }
+};
+
+export const deleteRepositoryNote = async (repositoryId, noteId) => {
+  const response = await api.delete(`/repositories/${repositoryId}/notes/${noteId}`);
+  return response.data; // { success, message, data: { id } }
+};
+
+export const fetchAnalyticsOverview = async ({ signal } = {}) => {
+  const response = await api.get('/analytics/overview', { signal });
+  return response.data; // { success, data: { summary, statusBreakdown, fileTypeDistribution, mostConnectedFiles, repositoryComparison } }
+};
+
 export const parseRepositoryError = (
   error,
   fallbackMessage = 'Unable to complete the repository request. Please try again.'

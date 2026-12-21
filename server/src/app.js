@@ -5,6 +5,8 @@ const env = require('./config/env');
 const authRoutes = require('./routes/authRoutes');
 const repositoryRoutes = require('./routes/repositoryRoutes');
 const repositoryAnalysisRoutes = require('./routes/repositoryAnalysisRoutes');
+const noteRoutes = require('./routes/noteRoutes');
+const analyticsRoutes = require('./routes/analyticsRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorMiddleware');
 
 const app = express();
@@ -41,6 +43,8 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/repositories', repositoryRoutes);
 app.use('/api/repositories', repositoryAnalysisRoutes);
+app.use('/api/repositories', noteRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 // Error handling must be registered last
 app.use(notFoundHandler);

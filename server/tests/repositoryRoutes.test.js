@@ -14,6 +14,7 @@ const User = require('../src/models/User');
 const Repository = require('../src/models/Repository');
 const RepositoryFile = require('../src/models/RepositoryFile');
 const Dependency = require('../src/models/Dependency');
+const Note = require('../src/models/Note');
 const ApiError = require('../src/utils/ApiError');
 const { errorHandler } = require('../src/middleware/errorMiddleware');
 const { TEMP_UPLOAD_DIR } = require('../src/middleware/uploadMiddleware');
@@ -312,11 +313,11 @@ describe('repositoryService unit tests (mocked DB boundaries)', () => {
     );
 
     await assert.rejects(
-      () => deleteRepositoryByOwner(ownerB, repoAId, { Repository: fakeModel, RepositoryFile: { deleteMany: async () => ({}) }, Dependency: { deleteMany: async () => ({}) } }),
+      () => deleteRepositoryByOwner(ownerB, repoAId, { Repository: fakeModel, RepositoryFile: { deleteMany: async () => ({}) }, Dependency: { deleteMany: async () => ({}) }, Note: { deleteMany: async () => ({}) } }),
       (err) => err.statusCode === 404
     );
 
-    const deleted = await deleteRepositoryByOwner(ownerA, repoAId, { Repository: fakeModel, RepositoryFile: { deleteMany: async () => ({}) }, Dependency: { deleteMany: async () => ({}) } });
+    const deleted = await deleteRepositoryByOwner(ownerA, repoAId, { Repository: fakeModel, RepositoryFile: { deleteMany: async () => ({}) }, Dependency: { deleteMany: async () => ({}) }, Note: { deleteMany: async () => ({}) } });
     assert.equal(String(deleted._id), String(repoAId));
   });
 });
@@ -344,6 +345,7 @@ describe('Repository REST API routes (mocked Mongoose models)', () => {
     originals.fileDeleteMany = RepositoryFile.deleteMany;
     originals.depInsertMany = Dependency.insertMany;
     originals.depDeleteMany = Dependency.deleteMany;
+    originals.noteDeleteMany = Note.deleteMany;
 
     User.findById = async (id) => {
       if (String(id) === String(userAId)) {
@@ -398,6 +400,7 @@ describe('Repository REST API routes (mocked Mongoose models)', () => {
     Dependency.insertMany = async (docs) =>
       docs.map((d) => ({ _id: new mongoose.Types.ObjectId(), ...d }));
     Dependency.deleteMany = async () => ({ deletedCount: 0 });
+    Note.deleteMany = async () => ({ deletedCount: 0 });
 
     Repository.findOneAndDelete = async (query) => {
       const idx = repoStore.findIndex(
@@ -434,6 +437,7 @@ describe('Repository REST API routes (mocked Mongoose models)', () => {
     RepositoryFile.deleteMany = originals.fileDeleteMany;
     Dependency.insertMany = originals.depInsertMany;
     Dependency.deleteMany = originals.depDeleteMany;
+    Note.deleteMany = originals.noteDeleteMany;
     env.jwtSecret = originalJwtSecret;
 
     await new Promise((resolve, reject) => {

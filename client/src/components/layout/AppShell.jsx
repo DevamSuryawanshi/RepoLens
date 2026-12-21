@@ -5,7 +5,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  NotebookPen,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -13,10 +12,6 @@ import { useAuth } from '../../context/AuthContext';
 const activeNavItems = [
   { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
   { label: 'Repositories', to: '/repositories', icon: FolderGit2 },
-];
-
-const upcomingNavItems = [
-  { label: 'Technical Notes', icon: NotebookPen },
 ];
 
 /**
@@ -75,23 +70,9 @@ export default function AppShell({ children }) {
           </NavLink>
         ))}
 
-        <div className="pt-4">
-          <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            Upcoming
-          </p>
-          {upcomingNavItems.map(({ label, icon: Icon }) => (
-            <div
-              key={label}
-              className="flex cursor-default items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-500"
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span>{label}</span>
-              <span className="ml-auto rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
-                Soon
-              </span>
-            </div>
-          ))}
-        </div>
+        <p className="px-3 pt-4 text-[11px] leading-relaxed text-slate-500">
+          Open any repository to access its Explorer, Dependency Graph, and Technical Notes.
+        </p>
       </nav>
 
       <div className="border-t border-sidebar-border p-4">
