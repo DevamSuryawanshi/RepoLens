@@ -47,3 +47,16 @@ _No Code0 sessions recorded yet. Add your first entry once you open `D:\Download
 
 **Outcome:** Understood the registration, login, password security, JWT authentication, and protected API request flows. Identified how middleware and centralized error handling work together.
 
+### Activity 3: Frontend Authentication and Session Handling Review
+
+**Tool Used:** Code0 VS Code Extension
+
+**Task Given:** Asked Code0 to review the frontend authentication flow, including session restoration, protected routes, Axios request interceptors, and possible authentication-related edge cases.
+
+**How Code0 Helped:** Code0 explained how the frontend maintains authentication state, restores the user session, protects private pages, and attaches JWT tokens to API requests. It also helped identify potential issues related to expired or missing authentication tokens.
+
+**My Independent Verification:** Independently inspected the frontend authentication context, authentication API services, protected route implementation, and Axios interceptor. Compared Code0's explanation with the actual source code and checked the relevant application behavior.
+
+**Changes I Made:** Reviewed the existing authentication implementation and used the findings to understand its behavior and identify areas for improvement. No changes should be claimed unless actually made.
+
+**Final Outcome:** Gained a better understanding of frontend authentication, session management, protected routes, and API authorization. Learned how frontend and backend authentication work together in RepoLens.
