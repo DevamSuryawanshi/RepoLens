@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment variables (NEVER commit secrets)
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+client/dist/
+server/dist/
+build/
+
+# Temporary uploaded/extracted repositories
+server/tmp/
+server/uploads/
+tmp/
+uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
