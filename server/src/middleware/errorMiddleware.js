@@ -19,6 +19,22 @@ const errorHandler = (err, _req, res, _next) => {
   let message = err.message || 'Internal server error';
   let details = err.details || null;
 
+  // Handle Multer upload errors with clean client-facing HTTP status codes
+  if (err.name === 'MulterError') {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      statusCode = 413;
+      message = `Uploaded ZIP exceeds the maximum allowed size of ${Math.round(
+        env.limits.maxUploadSizeBytes / (1024 * 1024)
+      )} MB.`;
+    } else if (err.code === 'LIMIT_UNEXPECTED_FILE' || err.code === 'LIMIT_FILE_COUNT') {
+      statusCode = 400;
+      message = 'Upload must contain a single ZIP file under the "file" field.';
+    } else {
+      statusCode = 400;
+      message = 'File upload failed due to invalid upload request.';
+    }
+  }
+
   // Handle invalid MongoDB ObjectId formats cleanly
   if (err.name === 'CastError') {
     statusCode = 400;
