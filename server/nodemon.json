@@ -1,0 +1,13 @@
+
+{
+  "watch": ["src"],
+  "ext": "js,mjs,cjs,json",
+  "ignore": [
+    "uploads/**",
+    "temp/**",
+    "tmp/**",
+    "node_modules/**",
+    "tests/**"
+  ],
+  "delay": 1000
+}
